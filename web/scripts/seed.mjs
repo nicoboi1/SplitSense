@@ -10,7 +10,13 @@
  *
  * The network is slow and frequently applies backpressure, so every step is
  * re-entrant: the script reads current on-chain state and skips whatever is
- * already done. Re-run it as many times as needed; it never duplicates a room.
+ * already done.
+ *
+ * Creation is the one step that is NOT safe to blind-retry: a create_room whose
+ * transaction is still in flight is invisible to a state read, so an immediate
+ * retry produces a duplicate room (this happened — seven of them). After a
+ * failed create, `waitForRoom` polls for the room to appear before allowing
+ * another attempt. Use scripts/cleanup-duplicates.mjs if duplicates exist.
  */
 
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
@@ -170,7 +176,23 @@ async function write(who, functionName, args, value = 0n, waitMinutes = 30) {
   throw new Error(`${functionName} did not settle within ${waitMinutes} minutes`);
 }
 
-/** Find a room by exact title, or return null. Rooms are never duplicated. */
+/**
+ * After a create_room attempt that did not visibly settle, its transaction may
+ * still be in flight. Poll for the room before letting the caller retry —
+ * re-submitting while the first one lands is what creates duplicates.
+ */
+async function waitForRoom(title, minutes = 20) {
+  const deadline = Date.now() + minutes * 60_000;
+  while (Date.now() < deadline) {
+    const id = await findRoom(title);
+    if (id !== null) return id;
+    process.stdout.write("~");
+    await new Promise((r) => setTimeout(r, 20_000));
+  }
+  return null;
+}
+
+/** Find a room by exact title (ignoring cancelled ones), or null. */
 async function findRoom(title) {
   const { total } = await read("list_rooms", [0, 1]);
   for (let off = 0; off < Number(total); off += 20) {
@@ -256,14 +278,18 @@ async function seedRoomA() {
   console.log("Room A — adjudicated showcase");
   let id = await retireIfDead(await findRoom(TITLE_A));
   if (id === null) {
-    await write("deployer", "create_room", [
+    try {
+      await write("deployer", "create_room", [
       TITLE_A,
       CHARTER_A,
       [ADDRS.deployer, ADDRS.alice, ADDRS.bob],
       ["Priya (lead dev)", "Alice (data)", "Bob (design & demo)"],
       EVIDENCE_WINDOW_SECS,
-    ]);
-    id = await findRoom(TITLE_A);
+      ]);
+    } catch (e) {
+      console.log(`  create_room did not settle (${e.message}) — waiting to see if it lands`);
+    }
+    id = await waitForRoom(TITLE_A);
     if (id === null) throw new Error("room A was not created");
   } else {
     console.log(`  reusing room #${id}`);
@@ -355,14 +381,18 @@ async function seedRoomB() {
   console.log("Room B — evidence open");
   let id = await retireIfDead(await findRoom(TITLE_B));
   if (id === null) {
-    await write("deployer", "create_room", [
-      TITLE_B,
-      CHARTER_B,
-      [ADDRS.alice, ADDRS.bob],
-      ["Alice (composer)", "Bob (pixel art)"],
-      7 * 86400,
-    ]);
-    id = await findRoom(TITLE_B);
+    try {
+      await write("deployer", "create_room", [
+        TITLE_B,
+        CHARTER_B,
+        [ADDRS.alice, ADDRS.bob],
+        ["Alice (composer)", "Bob (pixel art)"],
+        EVIDENCE_WINDOW_SECS,
+      ]);
+    } catch (e) {
+      console.log(`  create_room did not settle (${e.message}) — waiting to see if it lands`);
+    }
+    id = await waitForRoom(TITLE_B);
     if (id === null) throw new Error("room B was not created");
   } else {
     console.log(`  reusing room #${id}`);
