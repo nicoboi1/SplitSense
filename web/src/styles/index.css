@@ -1,0 +1,164 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------ tokens
+   SplitSense — negotiation table / pie-chart courtroom.
+   Deep charcoal carries the room; electric lime is scarce and always means
+   "the decisive thing"; soft gold belongs to allocation slices. */
+:root {
+  --canvas: #0a0b0a;
+  --surface-1: #111311;
+  --surface-2: #171a17;
+  --surface-3: #1d211d;
+  --hairline: #252a25;
+  --hairline-strong: #333a33;
+
+  --ink: #f1f4ee;
+  --ink-muted: #c3cabd;
+  --ink-subtle: #899183;
+  --ink-tertiary: #5d655c;
+
+  --lime: #c6f53e;
+  --lime-strong: #d8ff55;
+  --lime-ink: #0d1004;
+
+  --gold: #dfb959;
+  --gold-soft: #a98f47;
+  --gold-ink: #1a1406;
+
+  --amber: #e2a33b;
+  --danger: #e56650;
+  --ok: #8ed06d;
+
+  --ring: color-mix(in srgb, var(--lime) 70%, transparent);
+}
+
+* {
+  border-color: var(--hairline);
+}
+
+html {
+  background: var(--canvas);
+  scrollbar-color: var(--hairline-strong) var(--canvas);
+}
+
+body {
+  @apply bg-canvas text-ink font-sans antialiased;
+  font-size: 15px;
+  line-height: 1.55;
+  font-feature-settings: "cv11";
+}
+
+h1,
+h2,
+h3,
+h4 {
+  @apply font-display;
+  letter-spacing: -0.02em;
+}
+
+/* Focus visibility: never removed, always replaced with a real ring */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--lime) 30%, transparent);
+}
+
+/* Tabular figures wherever money/percentages appear */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- shared */
+
+.panel {
+  @apply bg-surface-1 border border-hairline rounded-xl;
+}
+
+.panel-2 {
+  @apply bg-surface-2 border border-hairline rounded-lg;
+}
+
+.btn {
+  @apply inline-flex items-center justify-center gap-2 font-medium rounded-lg
+    px-4 py-2 text-sm transition-colors duration-200 cursor-pointer
+    disabled:opacity-45 disabled:cursor-not-allowed select-none;
+}
+
+.btn-primary {
+  @apply btn bg-lime text-lime-ink hover:bg-lime-strong;
+}
+
+.btn-secondary {
+  @apply btn bg-surface-3 text-ink border border-hairline-strong hover:bg-[#242924];
+}
+
+.btn-ghost {
+  @apply btn text-ink-muted hover:text-ink hover:bg-surface-2;
+}
+
+.btn-danger {
+  @apply btn bg-transparent text-danger;
+  border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
+}
+.btn-danger:hover {
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+
+.input {
+  @apply w-full bg-surface-2 border border-hairline rounded-lg px-3.5 py-2.5
+    text-[15px] text-ink placeholder:text-ink-tertiary transition-colors
+    focus:border-hairline-strong;
+}
+
+.label {
+  @apply block text-[13px] font-medium text-ink-subtle mb-1.5 tracking-wide;
+}
+
+.eyebrow {
+  @apply text-[12px] font-medium uppercase tracking-[0.14em] text-ink-subtle;
+}
+
+/* Skeleton shimmer */
+.skeleton {
+  @apply bg-surface-2 rounded-md relative overflow-hidden;
+}
+.skeleton::after {
+  content: "";
+  @apply absolute inset-0;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.045) 50%,
+    transparent 80%
+  );
+  animation: shimmer 1.6s infinite;
+}
+@keyframes shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001s !important;
+    transition-duration: 0.001s !important;
+  }
+}
+
+/* Slice sweep for the verdict donut is driven in JS with rAF and gated on
+   prefers-reduced-motion there. */

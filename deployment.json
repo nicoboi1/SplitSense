@@ -1,0 +1,13 @@
+{
+  "app": "SplitSense",
+  "network": "Genlayer Asimov Testnet",
+  "networkKey": "asimov",
+  "chainId": 4221,
+  "rpc": "https://rpc-asimov.genlayer.com",
+  "explorer": "https://explorer-asimov.genlayer.com/",
+  "contractAddress": "0x8A2Ba24452f7fE914140830264b17dF02960e4Df",
+  "deployTx": "0x68bca9995227e150b14d3a2cef50006b4bd8b1cea60864aa2d54f8be1242255f",
+  "deployer": "0xEe293185Ade625BEB6a888712b403943cD65e71c",
+  "runner": "py-genlayer:1jb45aa8ynh2a9c9xn3b7qqh8sm5q93hwfp7jqmwsfhh8jpz09h6",
+  "deployedAt": "2026-07-26T20:04:57.237Z"
+}

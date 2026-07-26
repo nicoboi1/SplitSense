@@ -1,0 +1,11 @@
+# The GenVM parses the runner header byte-exactly: a CR in the first two lines
+# makes it reject the upload with `invalid_contract absent_runner_comment`
+# (the deploy tx still reaches consensus, so the failure is silent until a read).
+# Force LF on everything the contract toolchain touches.
+* text=auto eol=lf
+*.py text eol=lf
+*.mjs text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.json text eol=lf
+*.ps1 text eol=crlf
