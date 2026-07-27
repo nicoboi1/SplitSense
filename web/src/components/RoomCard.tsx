@@ -12,7 +12,7 @@ export function RoomCard({ room }: { room: RoomSummary }) {
   return (
     <Link
       to={`/rooms/${room.id}`}
-      className="panel group flex flex-col gap-3 p-5 transition-colors hover:border-hairline-strong cursor-pointer"
+      className="panel lift group flex cursor-pointer flex-col gap-3 p-5"
     >
       <div className="flex items-start justify-between gap-3">
         <h3 className="font-display text-[17px] font-medium leading-snug text-ink group-hover:text-lime transition-colors">

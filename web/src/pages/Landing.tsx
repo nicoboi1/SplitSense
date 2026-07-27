@@ -1,9 +1,11 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, FileSearch, Scale, Coins } from "lucide-react";
 import { useStats } from "../hooks/useContractData";
+import { useReveal } from "../hooks/useReveal";
 import { formatGen } from "../lib/format";
 import { CONTRACT_ADDRESS } from "../config";
 import { Skeleton } from "../components/ui";
+import { SceneBackground } from "../components/SceneBackground";
 
 function StatTile({ label, value }: { label: string; value: string }) {
   return (
@@ -20,12 +22,23 @@ function StatTile({ label, value }: { label: string; value: string }) {
 
 export function Landing() {
   const stats = useStats();
+  useReveal();
 
   return (
     <div className="space-y-20">
-      {/* Hero — asymmetric: copy left, verdict fragment right */}
-      <section className="grid items-center gap-10 pt-6 lg:grid-cols-[7fr_5fr]">
-        <div className="space-y-6">
+      {/* Hero — asymmetric: copy left, verdict fragment right.
+          The 3D allocation ring sits behind it, bleeding past the shell
+          gutters so it reads as depth rather than as a boxed widget. */}
+      <section className="relative grid items-center gap-10 overflow-hidden pt-6 lg:grid-cols-[7fr_5fr]">
+        <div
+          className="pointer-events-none absolute -inset-x-[12vw] -top-32 bottom-[-18%] z-0 hidden overflow-hidden lg:block"
+          aria-hidden
+        >
+          <SceneBackground className="h-full w-full" />
+          <div className="hero-veil absolute inset-0" />
+        </div>
+
+        <div className="relative z-10 space-y-6" data-reveal>
           <p className="eyebrow">The contribution court</p>
           <h1 className="font-display text-4xl font-semibold leading-[1.08] tracking-[-0.03em] sm:text-5xl">
             Ship together.
@@ -51,9 +64,14 @@ export function Landing() {
         </div>
 
         {/* Stylized allocation fragment */}
-        <div className="panel relative overflow-hidden p-6" aria-hidden>
+        <div
+          className="panel lift relative z-10 overflow-hidden p-6"
+          aria-hidden
+          data-reveal
+          data-delay="1"
+        >
           <p className="eyebrow">Latest verdict shape</p>
-          <svg viewBox="0 0 240 150" className="mt-4 w-full">
+          <svg viewBox="0 0 320 150" className="mt-4 w-full">
             {[
               { w: 96, label: "45.00%" },
               { w: 74, label: "35.00%" },
@@ -63,14 +81,14 @@ export function Landing() {
                 <rect
                   x="0"
                   y="8"
-                  width={b.w * 2.2}
+                  width={b.w * 2.1}
                   height="26"
                   rx="6"
                   fill="var(--gold)"
                   opacity={0.85 - i * 0.18}
                 />
                 <text
-                  x={b.w * 2.2 + 10}
+                  x={b.w * 2.1 + 12}
                   y="26"
                   className="tnum"
                   style={{
@@ -91,7 +109,7 @@ export function Landing() {
       </section>
 
       {/* Live stats */}
-      <section aria-label="Live contract statistics">
+      <section aria-label="Live contract statistics" data-reveal>
         {!CONTRACT_ADDRESS || stats.isError ? null : stats.isPending ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
@@ -125,7 +143,10 @@ export function Landing() {
 
       {/* How it works */}
       <section className="space-y-8">
-        <h2 className="font-display text-2xl font-semibold tracking-tight">
+        <h2
+          className="font-display text-2xl font-semibold tracking-tight"
+          data-reveal
+        >
           How a room settles
         </h2>
         <div className="grid gap-4 md:grid-cols-3">
@@ -145,8 +166,13 @@ export function Landing() {
               title: "3 — The jury draws the pie",
               body: "GenLayer validators independently read the charter and every pack, then must agree on an allocation vector in basis points. The contract routes escrow exactly by that vector.",
             },
-          ].map((s) => (
-            <div key={s.title} className="panel space-y-3 p-6">
+          ].map((s, i) => (
+            <div
+              key={s.title}
+              className="panel lift space-y-3 p-6"
+              data-reveal
+              data-delay={String(i + 1)}
+            >
               <s.icon className="h-5 w-5 text-lime" aria-hidden />
               <h3 className="font-display text-[16px] font-medium">
                 {s.title}
@@ -160,7 +186,7 @@ export function Landing() {
       </section>
 
       {/* Integrity strip */}
-      <section className="panel-2 grid gap-6 p-6 sm:grid-cols-3">
+      <section className="panel-2 grid gap-6 p-6 sm:grid-cols-3" data-reveal>
         {[
           [
             "No invented work",

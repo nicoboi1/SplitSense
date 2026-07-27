@@ -74,83 +74,164 @@ h4 {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------------------------------------------------------------- shared */
+/* ---------------------------------------------------------------- shared
+   These live in @layer components so plain utilities (hidden, sm:inline-flex,
+   !px-3 …) always win over the @apply'd defaults below. */
+@layer components {
 
-.panel {
-  @apply bg-surface-1 border border-hairline rounded-xl;
+  .panel {
+    @apply bg-surface-1 border border-hairline rounded-xl;
+  }
+
+  .panel-2 {
+    @apply bg-surface-2 border border-hairline rounded-lg;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 font-medium rounded-lg
+      px-4 py-2 text-sm transition-colors duration-200 cursor-pointer
+      disabled:opacity-45 disabled:cursor-not-allowed select-none;
+  }
+
+  .btn-primary {
+    @apply btn bg-lime text-lime-ink hover:bg-lime-strong;
+  }
+
+  .btn-secondary {
+    @apply btn bg-surface-3 text-ink border border-hairline-strong hover:bg-[#242924];
+  }
+
+  .btn-ghost {
+    @apply btn text-ink-muted hover:text-ink hover:bg-surface-2;
+  }
+
+  .btn-danger {
+    @apply btn bg-transparent text-danger;
+    border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
+  }
+  .btn-danger:hover {
+    background: color-mix(in srgb, var(--danger) 10%, transparent);
+  }
+
+  .input {
+    @apply w-full bg-surface-2 border border-hairline rounded-lg px-3.5 py-2.5
+      text-[15px] text-ink placeholder:text-ink-tertiary transition-colors
+      focus:border-hairline-strong;
+  }
+
+  .label {
+    @apply block text-[13px] font-medium text-ink-subtle mb-1.5 tracking-wide;
+  }
+
+  .eyebrow {
+    @apply text-[12px] font-medium uppercase tracking-[0.14em] text-ink-subtle;
+  }
+
+  /* Skeleton shimmer */
+  .skeleton {
+    @apply bg-surface-2 rounded-md relative overflow-hidden;
+  }
+  .skeleton::after {
+    content: "";
+    @apply absolute inset-0;
+    background: linear-gradient(
+      100deg,
+      transparent 20%,
+      rgba(255, 255, 255, 0.045) 50%,
+      transparent 80%
+    );
+    animation: shimmer 1.6s infinite;
+  }
+  @keyframes shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+
 }
 
-.panel-2 {
-  @apply bg-surface-2 border border-hairline rounded-lg;
-}
+/* ------------------------------------------------------------ atmosphere */
 
-.btn {
-  @apply inline-flex items-center justify-center gap-2 font-medium rounded-lg
-    px-4 py-2 text-sm transition-colors duration-200 cursor-pointer
-    disabled:opacity-45 disabled:cursor-not-allowed select-none;
-}
-
-.btn-primary {
-  @apply btn bg-lime text-lime-ink hover:bg-lime-strong;
-}
-
-.btn-secondary {
-  @apply btn bg-surface-3 text-ink border border-hairline-strong hover:bg-[#242924];
-}
-
-.btn-ghost {
-  @apply btn text-ink-muted hover:text-ink hover:bg-surface-2;
-}
-
-.btn-danger {
-  @apply btn bg-transparent text-danger;
-  border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
-}
-.btn-danger:hover {
-  background: color-mix(in srgb, var(--danger) 10%, transparent);
-}
-
-.input {
-  @apply w-full bg-surface-2 border border-hairline rounded-lg px-3.5 py-2.5
-    text-[15px] text-ink placeholder:text-ink-tertiary transition-colors
-    focus:border-hairline-strong;
-}
-
-.label {
-  @apply block text-[13px] font-medium text-ink-subtle mb-1.5 tracking-wide;
-}
-
-.eyebrow {
-  @apply text-[12px] font-medium uppercase tracking-[0.14em] text-ink-subtle;
-}
-
-/* Skeleton shimmer */
-.skeleton {
-  @apply bg-surface-2 rounded-md relative overflow-hidden;
-}
-.skeleton::after {
+/* Fine film grain over the whole page. Dark editorial surfaces band badly on
+   cheap panels; a little noise breaks the gradients up and reads as print. */
+.grain::after {
   content: "";
-  @apply absolute inset-0;
-  background: linear-gradient(
-    100deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.045) 50%,
-    transparent 80%
-  );
-  animation: shimmer 1.6s infinite;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.035;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-@keyframes shimmer {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(100%);
-  }
+
+/* Hero vignette: pulls the eye to the centre column and lets the 3D ring
+   fall away at the edges instead of being cropped hard. */
+.hero-veil {
+  background:
+    radial-gradient(
+      82% 74% at 58% 40%,
+      transparent 0%,
+      transparent 42%,
+      color-mix(in srgb, var(--canvas) 62%, transparent) 78%,
+      var(--canvas) 100%
+    );
+}
+
+/* --------------------------------------------------------------- reveal */
+
+.reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal-ready [data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+}
+.reveal-ready [data-reveal][data-delay="1"] { transition-delay: 90ms; }
+.reveal-ready [data-reveal][data-delay="2"] { transition-delay: 180ms; }
+.reveal-ready [data-reveal][data-delay="3"] { transition-delay: 270ms; }
+
+/* ----------------------------------------------------------- interaction */
+
+/* Cards lift a hair and their hairline warms toward gold on hover. */
+.lift {
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.lift:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--gold) 38%, var(--hairline));
+  box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.9);
+}
+
+/* The primary action gets a soft lime bloom so it reads first. */
+.btn-primary {
+  box-shadow: 0 6px 22px -12px color-mix(in srgb, var(--lime) 70%, transparent);
+}
+.btn-primary:hover {
+  box-shadow: 0 8px 26px -10px color-mix(in srgb, var(--lime) 85%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .skeleton::after {
     animation: none;
+  }
+  .reveal-ready [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .lift:hover {
+    transform: none;
   }
   *,
   *::before,
