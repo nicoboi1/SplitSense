@@ -33,13 +33,7 @@ const navCls = ({ isActive }: { isActive: boolean }) =>
 export function Shell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Permanent testnet marker */}
-      <div className="border-b border-hairline bg-surface-1/70 px-4 py-1 text-center text-[11.5px] tracking-wide text-ink-subtle">
-        GenLayer <span className="text-gold">{NETWORK_LABEL}</span> · chain{" "}
-        {CHAIN_ID} · escrow and payouts use test GEN only
-      </div>
-
+    <div className="grain relative flex min-h-screen flex-col">
       <header className="sticky top-0 z-40 border-b border-hairline bg-canvas/85 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-shell items-center justify-between gap-4 px-4">
           <div className="flex items-center gap-6">
@@ -95,9 +89,15 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <footer className="border-t border-hairline">
         <div className="mx-auto flex max-w-shell flex-col gap-2 px-4 py-6 text-[12.5px] text-ink-tertiary sm:flex-row sm:items-center sm:justify-between">
+          {/* The app settles escrow and shows validator verdicts, so the
+              network it runs on stays stated somewhere on every page — quietly,
+              rather than as a banner. */}
           <p>
             SplitSense — a GenLayer contribution court. Multi-model validators
-            draw the pie; the contract settles it.
+            draw the pie; the contract settles it.{" "}
+            <span className="text-ink-subtle">
+              Running on {NETWORK_LABEL} (chain {CHAIN_ID}); test GEN only.
+            </span>
           </p>
           <p className="font-mono">
             {CONTRACT_ADDRESS ? (

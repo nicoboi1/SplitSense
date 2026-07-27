@@ -24,3 +24,6 @@ releases/
 .DS_Store
 Thumbs.db
 .gen-test-accounts.json
+
+# Local tooling
+.claude/

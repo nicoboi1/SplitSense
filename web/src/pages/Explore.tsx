@@ -21,11 +21,12 @@ export function readErrorMessage(error: unknown): string {
 }
 
 const FILTERS: { key: "all" | RoomStatus; label: string }[] = [
-  { key: "all", label: "All" },
+  { key: "all", label: "Active" },
   { key: "evidence_open", label: "Evidence open" },
   { key: "ready", label: "Ready for jury" },
   { key: "adjudicated", label: "Adjudicated" },
   { key: "distributed", label: "Distributed" },
+  { key: "cancelled", label: "Cancelled" },
 ];
 
 export function Explore() {
@@ -42,8 +43,12 @@ export function Explore() {
     );
   }
 
+  // "Active" hides cancelled rooms — they are terminal and carry no escrow —
+  // but they stay one click away rather than being erased from the record.
   const rooms =
-    data?.rooms.filter((r) => filter === "all" || r.status === filter) ?? [];
+    data?.rooms.filter((r) =>
+      filter === "all" ? r.status !== "cancelled" : r.status === filter,
+    ) ?? [];
 
   return (
     <div className="space-y-6">
@@ -54,7 +59,7 @@ export function Explore() {
           </h1>
           <p className="mt-1 text-sm text-ink-subtle">
             {data
-              ? `${data.total} ${data.total === 1 ? "room" : "rooms"} opened on ${NETWORK_LABEL}`
+              ? `${rooms.length} shown · ${data.total} opened on ${NETWORK_LABEL}`
               : " "}
           </p>
         </div>
@@ -96,9 +101,7 @@ export function Explore() {
         />
       ) : rooms.length === 0 ? (
         <EmptyState
-          title={
-            filter === "all" ? "No rooms yet" : "No rooms in this state"
-          }
+          title={filter === "all" ? "No active rooms" : "No rooms in this state"}
           hint="Open the first split room and lock a prize for your team."
           action={
             <Link to="/create" className="btn-primary">
